@@ -82,6 +82,14 @@ button,a,select{touch-action:manipulation}
 .drawn{display:flex;background:#fff;color:#1d1a12;border:3px solid var(--ink);width:min(100%,260px);margin:auto}
 .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.four button{min-height:62px;line-height:1.25;padding:6px 2px}.four small{display:block;font-size:13px;opacity:.85}
 .fc{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;text-align:center;font-size:13px}.fc div{display:grid;gap:4px;justify-items:center}.fc i{width:100%;max-width:52px;background:var(--y);border-radius:3px 3px 0 0}.fc div:first-child i{background:var(--red)}
+rt{font-size:.5em;font-weight:400;color:var(--mut)}ruby{ruby-align:center}
+.gt{font-size:clamp(25px,6.4vw,34px);line-height:1.5;display:block;overflow-wrap:anywhere}.gp{text-align:left;width:100%;gap:14px;line-height:1.7}.gf{align-content:start;min-height:0;padding:20px 18px}
+.con{background:var(--pan);border-left:4px solid var(--red);padding:8px 12px;font-weight:500}
+.gx{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;padding:12px 0}.gx [lang=ja]{line-height:1.9}.gp .gx:last-child{padding-bottom:0}.ans{text-align:center;display:grid;gap:8px;justify-items:center}.ans [lang=ja]{font-size:20px}
+.gus{display:grid;gap:10px}.gu{border:1.5px solid var(--ln);border-radius:8px;overflow:hidden}.gu>.row{padding:4px 14px 14px}.guh{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-radius:0;text-align:left;min-height:58px;padding:8px 14px}.guh b{color:var(--red);font-size:20px}.guh strong{font-size:18px}.guh em,.gl em{font-style:normal;font-size:14px;color:var(--mut)}.guh[aria-expanded=true]{background:var(--y);color:var(--yi)}.guh[aria-expanded=true] *{color:inherit}
+.gl{list-style:none;margin:0;padding:0 14px}.gl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--ln)}.gl button{border:0;border-radius:4px;background:none;text-align:left;padding:10px 0;display:grid;gap:2px}.gl [lang=ja]{font-size:19px;line-height:1.5}.gl .d2{color:var(--red);font-weight:700}
+@media(max-width:640px){nav a{padding:10px 0;font-size:15px}}
+.og button{padding:8px 6px}.og [lang=ja]{font-size:clamp(17px,4.9vw,22px)}
 
 /* 설치형: 아이폰 화면 가장자리 */
 header{padding-top:max(6px,env(safe-area-inset-top));padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}

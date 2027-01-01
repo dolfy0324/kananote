@@ -1,6 +1,6 @@
 // 오프라인 저장, 업데이트, 파일 백업 (설치형 전용)
 {
-const BIG='kn-big-1',$=s=>document.querySelector(s),files=[...[1,2,3,4,5].map(n=>`data/strokes-n${n}.json`),'voice/kana.mp3',...Array.from({length:40},(_,i)=>`voice/w${i}.mp3`),...Array.from({length:7},(_,i)=>`voice/e${i}.mp3`)];
+const BIG='kn-big-1',$=s=>document.querySelector(s),files=[...[1,2,3,4,5].map(n=>`data/strokes-n${n}.json`),'voice/kana.mp3','voice/g5.mp3',...Array.from({length:40},(_,i)=>`voice/w${i}.mp3`),...Array.from({length:7},(_,i)=>`voice/e${i}.mp3`)];
 const alone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 let have=0,state='idle',waiting=null;
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent);
