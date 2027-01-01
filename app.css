@@ -76,9 +76,10 @@ footer{font-size:13px;color:var(--mut)}footer a{color:inherit}
 [style*="--y"] .rep button{border-color:var(--yi);background:transparent;color:var(--yi)}[style*="--y"] .rep [aria-pressed=true]{background:var(--yi);color:var(--y)}
 .stgs{display:grid;gap:10px}.stg{display:grid;grid-template-columns:64px minmax(0,1fr) 72px;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-width:2px;border-color:var(--ink)}
 .stg>b{font-size:20px}.stg>span{display:grid;gap:4px}.stg small{font-size:15px;color:var(--mut)}.stg .bar{height:8px}.stg em{font-style:normal;text-align:right;font-weight:700;color:var(--red);font-size:15px}
-.steps{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.steps i{height:10px;background:var(--pan);border:1px solid var(--ln);border-radius:3px;overflow:hidden}.steps b{display:block;height:100%;background:var(--red)}.steps .cur{border-color:var(--red)}
+.steps{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.steps i{height:10px;background:var(--pan);border:1px solid var(--ln);border-radius:3px;overflow:hidden}.steps b{display:block;height:100%;background:var(--red)}.steps .cur{border-color:var(--red)}
 textarea{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5px solid var(--ln);border-radius:8px;padding:10px;width:100%}.filebtn{display:inline-grid;place-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--ln);border-radius:8px;cursor:pointer;position:relative}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.filebtn:focus-within{outline:3px solid var(--blu)}
 button,a,select{touch-action:manipulation}
+.drawn{display:flex;background:#fff;color:#1d1a12;border:3px solid var(--ink);width:min(100%,260px);margin:auto}
 
 /* 설치형: 아이폰 화면 가장자리 */
 header{padding-top:max(6px,env(safe-area-inset-top));padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
