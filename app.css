@@ -90,6 +90,7 @@ rt{font-size:.5em;font-weight:400;color:var(--mut)}ruby{ruby-align:center}
 .gl{list-style:none;margin:0;padding:0 14px}.gl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--ln)}.gl button{border:0;border-radius:4px;background:none;text-align:left;padding:10px 0;display:grid;gap:2px}.gl [lang=ja]{font-size:19px;line-height:1.5}.gl .d2{color:var(--red);font-weight:700}
 @media(max-width:640px){nav a{padding:10px 0;font-size:15px}}
 .og button{padding:8px 6px}.og [lang=ja]{font-size:clamp(17px,4.9vw,22px)}
+.kt.z [lang=ja]{font-size:20px}.kt.z small{font-size:12px}
 
 /* 설치형: 아이폰 화면 가장자리 */
 header{padding-top:max(6px,env(safe-area-inset-top));padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}

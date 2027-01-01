@@ -12,9 +12,12 @@ const ICON={say:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5
 const ROWS=[
 ['아행','あいうえお','a i u e o','아 이 우 에 오'],['카행','かきくけこ','ka ki ku ke ko','카 키 쿠 케 코'],['사행','さしすせそ','sa shi su se so','사 시 스 세 소'],['타행','たちつてと','ta chi tsu te to','타 치 츠 테 토'],['나행','なにぬねの','na ni nu ne no','나 니 누 네 노'],['하행','はひふへほ','ha hi fu he ho','하 히 후 헤 호'],['마행','まみむめも','ma mi mu me mo','마 미 무 메 모'],['야행','や ゆ よ','ya - yu - yo','야 - 유 - 요'],['라행','らりるれろ','ra ri ru re ro','라 리 루 레 로'],['와행','わ   を','wa - - - o','와 - - - 오'],['응','ん','n','응'],
 ['가행','がぎぐげご','ga gi gu ge go','가 기 구 게 고'],['자행','ざじずぜぞ','za ji zu ze zo','자 지 즈 제 조'],['다행','だぢづでど','da ji zu de do','다 지 즈 데 도'],['바행','ばびぶべぼ','ba bi bu be bo','바 비 부 베 보'],['파행','ぱぴぷぺぽ','pa pi pu pe po','파 피 푸 페 포'],
-...[['き','ky','캬 큐 쿄'],['し','sh','샤 슈 쇼'],['ち','ch','챠 츄 쵸'],['に','ny','냐 뉴 뇨'],['ひ','hy','햐 휴 효'],['み','my','먀 뮤 묘'],['り','ry','랴 류 료'],['ぎ','gy','갸 규 교'],['じ','j','쟈 쥬 죠'],['び','by','뱌 뷰 뵤'],['ぴ','py','퍄 퓨 표']].map(([c,r,k])=>[k.split(' ')[0]+'행',[c+'ゃ',c+'ゅ',c+'ょ'],`${r}a ${r}u ${r}o`,k])];
+...[['き','ky','캬 큐 쿄'],['し','sh','샤 슈 쇼'],['ち','ch','챠 츄 쵸'],['に','ny','냐 뉴 뇨'],['ひ','hy','햐 휴 효'],['み','my','먀 뮤 묘'],['り','ry','랴 류 료'],['ぎ','gy','갸 규 교'],['じ','j','쟈 쥬 죠'],['び','by','뱌 뷰 뵤'],['ぴ','py','퍄 퓨 표']].map(([c,r,k])=>[k.split(' ')[0]+'행',[c+'ゃ',c+'ゅ',c+'ょ'],`${r}a ${r}u ${r}o`,k]),
+// 촉음은 혼자 소리가 없으므로 앞에 あ를 붙여 익힌다
+...[['っか','かきくけこ','kka kki kku kke kko','카 키 쿠 케 코'],['っさ','さしすせそ','ssa sshi ssu sse sso','사 시 스 세 소'],['った','たちつてと','tta cchi ttsu tte tto','타 치 츠 테 토'],['っぱ','ぱぴぷぺぽ','ppa ppi ppu ppe ppo','파 피 푸 페 포']].map(([n,c,r,k])=>[n,[...c].map(x=>'あっ'+x),r.replace(/\w+/g,'a$&'),k.replace(/\S/g,'앗$&')])];
+const SOK=27; // 이 번호부터 촉음 행
 const kata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
-const GROUPS=[['기본',0,11],['탁음·반탁음',11,16],['요음',16,27]];
+const GROUPS=[['기본',0,11],['탁음·반탁음',11,16],['요음',16,27],['촉음',27,31]];
 const KANA={h:[],k:[]},KM={};
 ROWS.forEach((r,ri)=>{const ro=r[2].split(' '),ko=r[3].split(' ');[...r[1]].forEach((c,i)=>{if(c===' ')return;for(const s of['h','k']){const ch=s==='h'?c:kata(c),o={c:ch,ro:ro[i],ko:ko[i],row:ri,s};KANA[s].push(o);KM[ch]=o}})});
 const ALT={shi:['si'],chi:['ti'],tsu:['tu'],fu:['hu'],ji:['zi','di'],zu:['du'],o:['wo'],n:['nn'],sha:['sya'],shu:['syu'],sho:['syo'],cha:['tya'],chu:['tyu'],cho:['tyo'],ja:['zya','jya'],ju:['zyu','jyu'],jo:['zyo','jyo']};
@@ -115,11 +118,11 @@ let tts=null;self.claude?.use?.('tts').then(t=>tts=t).catch(()=>{});
 const SY=self.speechSynthesis;let voices=[];
 const loadV=()=>{voices=(SY?.getVoices()||[]).filter(v=>/^ja/i.test(v.lang))};loadV();SY?.addEventListener?.('voiceschanged',loadV);
 // 내장 음성: 묶음 mp3에서 해당 단어 구간만 잘라 재생한다. 인자는 단어 키(w:…), 가나, 또는 문장
-let AI=null,KI={},sayN=0;const packs=new Map(),au=new Audio();
+let AI=null,KI={},SI={},sayN=0;const packs=new Map(),au=new Audio();
 const QUIET='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
 document.addEventListener('click',()=>{au.src=QUIET;au.play().catch(()=>{})},{once:true,capture:true}); // iPhone은 첫 터치에서 소리를 열어 둬야 한다
 const gex=t=>{const[i,n]=t.slice(2).split('|');return GK['g:'+i]?.ex[n]};
-const where=t=>!AI?null:t.startsWith('x:')?(gex(t)&&AI.len.g5?['g5',gex(t).n]:null):t.startsWith('e:')?(WK[t.slice(2)]?.n<AI.en?['e'+(WK[t.slice(2)].n/AI.n|0),WK[t.slice(2)].n%AI.n]:null):t.startsWith('w:')?(WK[t]?['w'+(WK[t].n/AI.n|0),WK[t].n%AI.n]:null):KI[t]!=null?['kana',KI[t]]:null;
+const where=t=>!AI?null:t.startsWith('x:')?(gex(t)&&AI.len.g5?['g5',gex(t).n]:null):t.startsWith('e:')?(WK[t.slice(2)]?.n<AI.en?['e'+(WK[t.slice(2)].n/AI.n|0),WK[t.slice(2)].n%AI.n]:null):t.startsWith('w:')?(WK[t]?['w'+(WK[t].n/AI.n|0),WK[t].n%AI.n]:null):KI[t]!=null?['kana',KI[t]]:SI[t]!=null?['sok',SI[t]]:null;
 function pack1(n){
   if(!packs.has(n)){packs.set(n,fetch(`voice/${n}.mp3`).then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).catch(e=>{packs.delete(n);throw e}));if(packs.size>10)packs.delete([...packs.keys()].find(k=>k!=='kana'&&k!==n))}
   return packs.get(n);
@@ -232,7 +235,7 @@ kana(){
   <div class="row rep">${chips('rep',[['loop','계속 반복'],['once','한 바퀴']],V.rep)}</div>
   <div class="row">${[['read','읽기 퀴즈'],['find','글자 찾기'],['hear','듣고 고르기'],['type','직접 입력'],['word','단어 읽기'],['wmean','단어 뜻'],['write','따라 쓰기'],['memo','안 보고 쓰기']].map(([m,t])=>`<button data-kana="${m}">${t}</button>`).join('')}${nb?`<button data-kana="weak">틀린 글자 ${nb}개만 복습</button>`:''}</div>
   ${ws.length?`<div class="row"><button data-do="kwlist">이 행으로 만든 단어 ${ws.length}개 보기</button></div>`:''}
-  ${GROUPS.map((g,gi)=>`<h2>${g[0]}</h2><div class="kt ${gi===2?'y':''}">${ROWS.slice(g[1],g[2]).map(r=>{const cs=[...r[1]];if(r[1]==='ん')cs.push(' ',' ',' ',' ');return cs.map(c=>{if(c===' ')return'<span></span>';const o=KM[s==='h'?c:kata(c)];return`<button class="${bad(o.c)?'bad':''}" data-char="${o.c}">${ja(o.c)}<small>${o.ro} · ${o.ko}</small></button>`}).join('')}).join('')}</div>`).join('')}
+  ${GROUPS.map((g,gi)=>`<h2>${g[0]}</h2>${gi===3?`<p>작은 ${s==='h'?'っ':'ッ'}는 소리 없이 <b>한 박자 멈추라는 표시</b>입니다. 뒤 글자의 자음이 겹쳐 들립니다. 글자를 누르면 ${ja(s==='h'?'あか':'アカ')}와 ${ja(s==='h'?'あっか':'アッカ')}처럼 비교해서 들을 수 있습니다.</p>`:''}<div class="kt ${['','','y','z'][gi]}">${ROWS.slice(g[1],g[2]).map(r=>{const cs=[...r[1]];if(r[1]==='ん')cs.push(' ',' ',' ',' ');return cs.map(c=>{if(c===' ')return'<span></span>';const o=KM[s==='h'?c:kata(c)];return`<button class="${bad(o.c)?'bad':''}" data-char="${o.c}">${ja(o.c)}<small>${o.ro} · ${o.ko}</small></button>`}).join('')}).join('')}</div>`).join('')}
   <p class="mut">글자를 누르면 소리와 획순이 나옵니다. 한글 발음은 가장 가까운 소리로 적은 것입니다.</p></div></section>`;
 },
 words(){
@@ -289,14 +292,16 @@ test(){
 const STAGE={1:['read','글자 보고 소리 맞추기','か → ka · 카'],2:['find','소리 보고 글자 맞추기','ka · 카 → か'],3:['type','글자 보고 직접 쓰기','か → 주관식 입력'],4:['word','고른 행으로 만든 단어','かさ → kasa, 우산'],5:['draw','소리 보고 손으로 쓰기','ka · 카 → か 획순까지']};
 const ORDER=[1,2,3,5,4]; // 화면에 나오는 단계 순서. 숫자는 기록에 쓰는 번호라 바꾸지 않는다(4=단어, 5=손글씨)
 const skey=(n,k)=>'s'+n+':'+k,passed=(n,k)=>S.items[skey(n,k)]?.[0]>=2; // 그 단계에서 두 번 연속 맞히면 익힌 것으로 센다
+const TENSE={카:'까',키:'끼',쿠:'꾸',케:'께',코:'꼬',사:'싸',시:'씨',스:'쓰',세:'쎄',소:'쏘',타:'따',치:'찌',츠:'쯔',테:'떼',토:'또',파:'빠',피:'삐',푸:'뿌',페:'뻬',포:'뽀'};
+const sokAlt=ko=>['앗','악','앋','압','았'].flatMap(a=>[a+ko[1],a+TENSE[ko[1]]]);
 const KOALT={츠:['쯔','쓰'],스:['쓰'],응:['은','음','ㄴ','엔','ㅇ'],챠:['차'],츄:['추'],쵸:['초'],쟈:['자'],쥬:['주'],죠:['조'],즈:['쯔'],치:['찌']};
 const canon=v=>v.toLowerCase().replace(/[\s'’\-]/g,'').replace(/sy/g,'sh').replace(/ty|cy/g,'ch').replace(/zy|jy|dy/g,'j').replace(/si/g,'shi').replace(/ti/g,'chi').replace(/tu/g,'tsu').replace(/(^|[^sc])hu/g,'$1fu').replace(/zi|di/g,'ji').replace(/du/g,'zu').replace(/wo/g,'o').replace(/tch/g,'cch');
 const toks=t=>t.match(/[ぁ-んァ-ヴー][ゃゅょャュョ]?/g)||[];
 function romaji(t,long,n){let o='',dbl=false;for(const k of toks(t)){if('っッ'.includes(k)){dbl=true;continue}if(k==='ー'){o+=long?o.at(-1):'';continue}let x='んン'.includes(k)?n:KM[k].ro;if(dbl){x=x[0]+x;dbl=false}o+=x}return o}
 const face=w=>V.ks==='h'?w.r:w.w;
-function kanaWords(){ // 고른 행의 글자로만 이루어진 단어. っ은 타행을 고르면, ー는 항상 허용
-  const s=V.ks,ok=new Set(KANA[s].filter(o=>V.sel.includes(o.row)).map(o=>o.c));if(V.sel.includes(3))ok.add(s==='h'?'っ':'ッ');if(s==='k')ok.add('ー');
-  const seen=new Set();return W.filter(w=>{if(s==='h'?/[ァ-ヶ]/.test(w.w):!/^[ァ-ヶー]+$/.test(w.w))return false;const t=face(w);if(seen.has(t)||t.length<2||toks(t).join('')!==t||!toks(t).every(x=>ok.has(x)))return false;seen.add(t);return true});
+function kanaWords(){ // 고른 행의 글자로만 이루어진 단어. っ은 촉음 행을 고른 때만, ー는 항상 허용. 촉음 행만 골랐으면 っ이 든 단어를 모두 쓴다
+  const s=V.ks,ok=new Set(KANA[s].filter(o=>V.sel.includes(o.row)).map(o=>o.c));const tsu=s==='h'?'っ':'ッ',so=V.sel.filter(i=>i>=SOK);if(so.length)ok.add(tsu);const only=so.length&&so.length===V.sel.length,af=only?[...ok].filter(c=>c.length===3).map(c=>c.slice(1)):0;if(s==='k')ok.add('ー');
+  const seen=new Set();return W.filter(w=>{if(s==='h'?/[ァ-ヶ]/.test(w.w):!/^[ァ-ヶー]+$/.test(w.w))return false;const t=face(w);if(seen.has(t)||t.length<2||toks(t).join('')!==t||!(only?af.some(x=>t.includes(x)):toks(t).every(x=>ok.has(x))))return false;seen.add(t);return true});
 }
 const stageMark=(n,id,ok)=>put(skey(n,id),a=>{if(ok){a[0]=Math.min(7,a[0]+1);a[2]++}else{a[0]=0;a[3]++}});
 function stageBtn(n,pool,ws){const l=n===4?ws.map(wkey):pool.map(o=>o.c),d=l.filter(k=>passed(n,k)).length;
@@ -322,11 +327,11 @@ blank(w){const i=w.e?w.e.indexOf(w.w):-1;if(i<0||[...w.w].length<2)return null;c
 word(w){const t=face(w);return{key:wkey(w),ask:'이 단어를 로마자로 쓰세요',q:t,ja:1,type:1,acc:[...new Set([1,0].flatMap(l=>['n','nn'].map(n=>canon(romaji(t,l,n)))))],hint:'예: kasa',show:romaji(t,1,'n'),stg:4}},
 wmean(w){return{...Q.mean(w),q:face(w),sub:'',stg:4}},
 kj(k){return mk('k:'+k.c,'훈음을 고르세요',k.c,pick(K.filter(x=>x.l===k.l),3,(x,o)=>x.h!==k.h&&!o.some(y=>y.h===x.h)).map(x=>x.h),k.h,{ja:1,huge:1})},
-kana(o,m,pool){const key='a:'+o.c,sm=KANA[o.s].filter(x=>x.ro!==o.ro),look=sm.filter(x=>LOOK.some(g=>g.includes(o.c)&&g.includes(x.c))),cand=[...shuf(look).slice(0,2),...shuf(pool.filter(x=>x.ro!==o.ro)),...shuf(sm)].filter((x,i,a)=>a.findIndex(y=>y.ro===x.ro)===i).slice(0,3);
+kana(o,m,pool){const key='a:'+o.c,so=o.row>=SOK,sm=KANA[o.s].filter(x=>x.ro!==o.ro&&x.row>=SOK===so),look=sm.filter(x=>LOOK.some(g=>g.includes(o.c)&&g.includes(x.c))),big=o.s==='h'?'つ':'ツ',one=KM[o.c[2]],cand=[...(so?[{c:o.c[0]+o.c[2],ro:'a'+one.ro,ko:'아'+one.ko},{c:o.c[0]+big+o.c[2],ro:'atsu'+one.ro,ko:'아츠'+one.ko}]:shuf(look).slice(0,2)),...shuf(pool.filter(x=>x.ro!==o.ro&&x.row>=SOK===so)),...shuf(sm)].filter((x,i,a)=>a.findIndex(y=>y.ro===x.ro)===i).slice(0,3);
   const lab=x=>`${x.ro} · ${x.ko}`;
   if(m==='draw')return{key,ask:'들리는 글자를 손으로 쓰세요',q:lab(o),draw:[...o.c]};
-  if(m==='type')return{key,ask:'어떻게 읽는지 쓰세요',q:o.c,ja:1,huge:1,type:1,acc:[o.ro,...(ALT[o.ro]||[]),o.ko,...(KOALT[o.ko]||[])],hint:'예: ka 또는 카',show:lab(o)};
-  if(m==='read')return mk(key,'어떻게 읽을까요?',o.c,cand.map(lab),lab(o),{ja:1,huge:1});
+  if(m==='type')return{key,ask:'어떻게 읽는지 쓰세요',q:o.c,ja:1,huge:!so,type:1,acc:[o.ro,...(ALT[o.ro]||[]),o.ko,...(KOALT[o.ko]||[]),...(o.row>=SOK?sokAlt(o.ko):[])],hint:o.row>=SOK?'예: akka 또는 앗카':'예: ka 또는 카',show:lab(o)};
+  if(m==='read')return mk(key,'어떻게 읽을까요?',o.c,cand.map(lab),lab(o),{ja:1,huge:!so});
   return mk(key,m==='hear'?'들리는 글자를 고르세요':'알맞은 글자를 고르세요',m==='hear'?'':lab(o),cand.map(x=>x.c),o.c,{oja:1,hear:m==='hear'?kata(o.c):undefined})}
 };
 /* ---------- 학습 진행 ---------- */
@@ -446,10 +451,10 @@ const close='<button class="ic" data-do="close" aria-label="닫기">'+ICON.x+'</
 function show(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 async function charDlg(c,kj){
   const k=KK['k:'+c],o=KM[c],f=kj?'n'+k.l:'kana';try{await loadSt(f)}catch{toast('획순 자료를 불러오지 못했습니다.')}
-  const ws=kj?W.filter(w=>w.w.includes(c)).slice(0,8):W.filter(w=>(o.s==='h'?w.r:w.w).includes(c)).slice(0,4),one=ST[c];
+  const ws=kj?W.filter(w=>w.w.includes(c)).slice(0,8):W.filter(w=>(o.s==='h'?w.r:w.w).includes(o.row>=SOK?c.slice(1):c)).slice(0,o.row>=SOK?8:4),one=ST[c];
   show(`<div class="stack"><div class="row sp"><h2>${kj?esc(k.h):`${o.ro} · ${o.ko}`}</h2><span class="row" style="gap:0">${kj?starBtn('k:'+c):sayBtn(kata(c))}${close}</span></div>
   <div id="dp" style="width:min(100%,300px);margin:auto"></div><div class="row" style="justify-content:center">${one?`<button data-pad="show" data-c="${c}">획순 보기</button><button data-pad="trace" data-c="${c}">따라 쓰기</button><button data-pad="memo" data-c="${c}">안 보고 쓰기</button>`:''}</div>
-  ${kj?`<dl><dt>음독</dt><dd>${kRead(k.on)}</dd><dt>훈독</dt><dd>${kRead(k.kun)}</dd></dl>`:''}
+  ${!kj&&o.row>=SOK?`<div class="row" style="justify-content:center">${[c[0]+c[2],c].map(x=>`<button data-say="${esc(kata(x))}">${ja(x)} 듣기</button>`).join('')}</div><p>작은 글자에서 한 박자 멈췄다가 다음 소리를 냅니다. 로마자로 쓸 때는 뒤 자음을 두 번 씁니다.</p>`:''}${kj?`<dl><dt>음독</dt><dd>${kRead(k.on)}</dd><dt>훈독</dt><dd>${kRead(k.kun)}</dd></dl>`:''}
   ${ws.length?`<div><b>들어 있는 단어</b><ul class="words">${ws.map(w=>`<li><button data-word="${esc(wkey(w))}">${ja(w.w)}<small>${esc(w.r)}</small></button><span>${esc(w.k)}</span>${sayBtn(wsay(w))}</li>`).join('')}</ul></div>`:''}</div>`);
   padMode('show',c);if(!kj)say(kata(c));
 }
@@ -547,7 +552,7 @@ async function boot(hot){
     W.forEach(x=>{WK[wkey(x)]=x;(BYHEAD[x.w]??=[]).push(x)});K.forEach(x=>KK['k:'+x.c]=x);
   }catch{main.innerHTML='<p class="load">학습 자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</p>';return}
   Object.assign(V,{rep:S.set.rep||'loop',sel:S.set.sel||V.sel,ks:S.set.ks||V.ks});if(hot?.V)Object.assign(V,hot.V);
-  getJ('voice/index.json').then(a=>{AI=a;a.kana.forEach((c,i)=>KI[c]=i);pack1('kana').catch(()=>{})}).catch(()=>{});
+  getJ('voice/index.json').then(a=>{AI=a;a.kana.forEach((c,i)=>KI[c]=i);a.sok?.forEach((c,i)=>SI[c]=i);pack1('kana').catch(()=>{})}).catch(()=>{});
   if(hot?.ses){ses=hot.ses;if(ses.t==='write')await Promise.all([...new Set(ses.list.map(x=>x.f))].map(loadSt)).catch(()=>{ses=null})}
   render();connect();
 }
